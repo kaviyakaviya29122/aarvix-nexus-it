@@ -1,0 +1,11 @@
+# HTTPS for the office network. "tls internal" makes Caddy create its own certificate.
+# Each computer must trust Caddy's root certificate once (see README-START.md, step 5).
+{
+	local_certs
+}
+
+{$NEXUS_HOST} {
+	tls internal
+	encode gzip
+	reverse_proxy server:8080
+}

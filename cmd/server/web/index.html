@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aarvix Nexus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%237C3AED'/%3E%3Ccircle cx='256' cy='256' r='60' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  --violet:#7C3AED; --indigo:#4F46E5; --magenta:#D946EF; --cyan:#22D3EE; --amber:#FBBF24; --green:#34D399; --red:#F43F5E;
+  --bg:#F5F3FF; --card:#FFFFFF; --ink:#1E1B4B; --muted:#6B6890; --line:#E4E0F7; --soft:#EEEAFE;
+  --grad:linear-gradient(135deg,#4F46E5 0%,#7C3AED 50%,#D946EF 100%);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#12102B; --card:#1C1940; --ink:#EDEBFF; --muted:#A7A3D6; --line:#332F66; --soft:#272456; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);padding:.55rem 1rem;border-radius:10px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--grad);color:#fff;border:0}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red);border-color:var(--red);background:transparent}
+.btn.small{padding:.3rem .65rem;font-size:.85rem;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;padding:.65rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;font-weight:600;margin:.9rem 0 .3rem}
+.hint{color:var(--muted);font-size:.85rem;margin:.25rem 0 0}
+.err{color:var(--red);font-weight:600;margin:.8rem 0 0}
+.ok{color:#059669}
+
+/* login */
+.login{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+.brand{background:var(--grad);color:#fff;padding:3rem;display:flex;flex-direction:column;justify-content:center;gap:1.4rem;position:relative;overflow:hidden}
+.brand h1{font-size:2.6rem;letter-spacing:.04em;font-weight:800}
+.brand p{font-size:1.15rem;max-width:26rem;opacity:.92;margin:0}
+.brand .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.25}
+.brand .o1{width:340px;height:340px;background:var(--cyan);right:-120px;bottom:-110px}
+.brand .o2{width:200px;height:200px;background:var(--amber);left:-70px;top:-60px}
+.formside{display:flex;align-items:center;justify-content:center;padding:2rem}
+.formcard{width:100%;max-width:25rem}
+.formcard h2{font-size:1.7rem;margin-bottom:.3rem}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;background:var(--soft);padding:.3rem;border-radius:12px;margin:1.2rem 0 .4rem}
+.seg button{border:0;background:transparent;padding:.55rem .3rem;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--violet);box-shadow:0 1px 4px rgba(79,70,229,.25)}
+.pw{position:relative}
+.pw button{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--violet);cursor:pointer;font-weight:600;padding:.4rem}
+.full{width:100%;margin-top:1.2rem;padding:.75rem}
+
+/* app */
+header.top{background:var(--grad);color:#fff;padding:.8rem 1.2rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+header.top .name{font-weight:800;letter-spacing:.05em;font-size:1.15rem}
+header.top .grow{flex:1}
+.chip-user{background:rgba(255,255,255,.18);padding:.3rem .8rem;border-radius:99px;font-size:.88rem}
+header.top .btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+header.top .btn:hover{background:rgba(255,255,255,.28)}
+nav.tabs{display:flex;gap:.3rem;padding:.7rem 1.2rem 0;border-bottom:1px solid var(--line);background:var(--card)}
+nav.tabs button{border:0;background:transparent;padding:.7rem 1rem;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{color:var(--violet);border-bottom-color:var(--violet)}
+main{max-width:1100px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
+.bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.bar h2{font-size:1.4rem}
+.bar .grow{flex:1}
+.bar select{width:auto}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.82rem;color:var(--muted);font-weight:600;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.act{white-space:nowrap}
+td.act .btn{margin-right:.3rem}
+details summary{cursor:pointer;font-weight:600}
+pre{background:var(--soft);padding:.6rem;border-radius:8px;overflow:auto;margin:.5rem 0 0;font-size:.82rem}
+.chip{display:inline-block;padding:.12rem .6rem;border-radius:99px;font-size:.8rem;font-weight:700}
+.s-pending{background:#FEF3C7;color:#92400E}
+.s-assigned,.s-in_progress{background:#E0E7FF;color:#3730A3}
+.s-accepted{background:#CFFAFE;color:#155E75}
+.s-completed,.s-active{background:#D1FAE5;color:#065F46}
+.s-failed,.s-disabled{background:#FFE4E6;color:#9F1239}
+.s-cancelled,.s-locked{background:#E5E7EB;color:#374151}
+.empty{padding:2.5rem 1rem;text-align:center;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem}
+.tcard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--violet);border-radius:14px;padding:1rem 1.1rem}
+.tcard.accepted{border-left-color:var(--cyan)}
+.tcard h3{font-size:1.1rem;margin:.4rem 0}
+.tcard .meta{color:var(--muted);font-size:.88rem}
+.tcard .btns{display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap}
+
+/* modal + toast */
+dialog{border:0;border-radius:16px;padding:0;max-width:min(32rem,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(30,27,75,.4)}
+dialog::backdrop{background:rgba(18,16,43,.6)}
+.modal{padding:1.4rem}
+.modal h3{font-size:1.25rem}
+.mact{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.2rem}
+.skills{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem}
+.skills label{font-weight:400;margin:0;display:flex;gap:.5rem;align-items:center}
+.skills input{width:auto}
+.cm{margin:.5rem 0}.cm .cmlist{max-height:180px;overflow:auto;margin:.4rem 0}.cmi{padding:.3rem 0;border-bottom:1px solid var(--line)}.cmform{display:flex;gap:.4rem}.cmform input{flex:1}
+.skl{color:var(--muted);font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:90vw;z-index:50}
+#toast.bad{background:var(--red);color:#fff}
+
+@media (max-width:820px){
+  .login{grid-template-columns:1fr}
+  .brand{padding:1.6rem;min-height:210px}
+  .brand h1{font-size:1.9rem}
+  .brand p{display:none}
+  .skills{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" hidden></div>
+<script>
+"use strict";
+
+/* ---------- constants ---------- */
+const TYPES = {
+  bug_fix:"Bug fix", feature_development:"Feature development", code_review:"Code review", qa_testing:"QA / testing",
+  deployment:"Deployment / release", devops_cicd:"DevOps / CI-CD", server_maintenance:"Server maintenance", database_task:"Database task",
+  security_patch:"Security patch", incident_response:"Incident response", tech_support:"Tech support", ui_ux_design:"UI / UX design",
+  documentation:"Documentation", requirement_analysis:"Requirement analysis", research:"Research / spike", other:"Other"
+};
+const ROLE_LABEL = {super_admin:"Super Admin", manager_admin:"Manager Admin", security_admin:"Security Admin", task_admin:"Task Admin", worker:"Worker"};
+const CAN = {
+  tasksView:["task_admin","manager_admin","super_admin"],
+  taskCreate:["task_admin","super_admin"],
+  taskAssign:["task_admin","manager_admin","super_admin"],
+  taskCancel:["task_admin","super_admin"],
+  usersView:["super_admin","security_admin","manager_admin"],
+  userCreate:["super_admin"],
+  userToggle:["super_admin","security_admin"],
+  workerEdit:["super_admin","manager_admin"],
+  workerImport:["super_admin"]
+};
+const PORTALS = {
+  super:{label:"Super Admin", id:"Email", ph:"superadmin@aarvix.local", type:"email"},
+  admin:{label:"Admin", id:"Email", ph:"you@company.com", type:"email"},
+  worker:{label:"Worker", id:"Worker ID", ph:"WRK-001", type:"text"}
+};
+
+const state = {token:null, user:null, portal:"super", tab:null, timer:null};
+const $ = s => document.querySelector(s);
+const can = k => state.user && CAN[k].includes(state.user.role);
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmtDate(s){ if(!s) return "—"; const d=new Date(s); return isNaN(d)?"—":d.toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}); }
+function fmtTime(s){ const d=new Date(s); return isNaN(d)?"—":d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+function chip(status, label){ return `<span class="chip s-${esc(status)}">${esc(label||status.replace("_"," "))}</span>`; }
+
+let toastT;
+function toast(msg, bad){
+  const t=$("#toast"); t.textContent=msg; t.className=bad?"bad":""; t.hidden=false;
+  clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true;}, 4200);
+}
+
+function logo(size, id){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">
+  <defs><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset=".5" stop-color="#7C3AED"/><stop offset="1" stop-color="#D946EF"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#lg${id})"/>
+  <g stroke="#fff" stroke-opacity=".9" stroke-width="10" stroke-linecap="round">
+    <line x1="256" y1="256" x2="256" y2="126"/><line x1="256" y1="256" x2="379.6" y2="215.8"/><line x1="256" y1="256" x2="332.4" y2="361.2"/><line x1="256" y1="256" x2="179.6" y2="361.2"/><line x1="256" y1="256" x2="132.4" y2="215.8"/>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="#fff"/><circle cx="256" cy="256" r="22" fill="#7C3AED"/>
+  <circle cx="256" cy="126" r="26" fill="#22D3EE"/><circle cx="379.6" cy="215.8" r="26" fill="#fff"/>
+  <circle cx="332.4" cy="361.2" r="26" fill="#FBBF24"/><circle cx="179.6" cy="361.2" r="26" fill="#fff"/>
+  <circle cx="132.4" cy="215.8" r="26" fill="#34D399"/></svg>`;
+}
+
+/* ---------- api ---------- */
+async function api(path, opts){
+  opts = opts || {};
+  const headers = {"Content-Type":"application/json"};
+  if (state.token) headers.Authorization = "Bearer " + state.token;
+  let res;
+  try {
+    res = await fetch(path, {method:opts.method||"GET", headers, body: opts.body!==undefined ? JSON.stringify(opts.body) : undefined});
+  } catch (e) { throw new Error("Cannot reach the server. Check your connection."); }
+  const txt = await res.text(); let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!res.ok) {
+    if (res.status === 401 && state.token && path !== "/api/auth/login") { logout("Your session ended. Please sign in again."); throw new Error("Session ended"); }
+    throw new Error((data && data.error) || ("Request failed (" + res.status + ")"));
+  }
+  return data;
+}
+
+/* ---------- session ---------- */
+function saveSession(){ try { sessionStorage.setItem("nx", JSON.stringify({token:state.token, user:state.user})); } catch(e){} }
+function clearSession(){ try { sessionStorage.removeItem("nx"); } catch(e){} }
+function logout(note){
+  clearInterval(state.timer); state.timer=null;
+  state.token=null; state.user=null; state.tab=null; clearSession();
+  renderLogin(note);
+}
+
+/* ---------- login ---------- */
+function renderLogin(note){
+  const p = PORTALS[state.portal];
+  $("#app").innerHTML = `
+  <div class="login">
+    <section class="brand">
+      ${logo(84,"b")}
+      <h1>AARVIX NEXUS</h1>
+      <p>Assign work to the right person, once. Track every task from creation to completion.</p>
+      <div class="orb o1"></div><div class="orb o2"></div>
+    </section>
+    <section class="formside"><div class="formcard">
+      <h2>Sign in</h2>
+      <p class="hint">Choose where you sign in.</p>
+      <div class="seg" role="group" aria-label="Sign in as">
+        ${Object.keys(PORTALS).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===state.portal}">${PORTALS[k].label}</button>`).join("")}
+      </div>
+      <form id="lf" autocomplete="on">
+        <label for="lid">${p.id}</label>
+        <input id="lid" name="username" type="${p.type}" placeholder="${p.ph}" required autocomplete="username" spellcheck="false">
+        <label for="lpw">Password</label>
+        <div class="pw"><input id="lpw" name="password" type="password" required autocomplete="current-password">
+          <button type="button" id="showpw">Show</button></div>
+        <p class="err" id="lerr" ${note?"":"hidden"}>${esc(note||"")}</p>
+        <button class="btn primary full" id="lbtn">Sign in</button>
+      </form>
+    </div></section>
+  </div>`;
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.portal=b.dataset.p; renderLogin();});
+  $("#showpw").onclick=()=>{const i=$("#lpw"); const s=i.type==="password"; i.type=s?"text":"password"; $("#showpw").textContent=s?"Hide":"Show";};
+  $("#lf").onsubmit=async e=>{
+    e.preventDefault();
+    const btn=$("#lbtn"), err=$("#lerr"); btn.disabled=true; btn.textContent="Signing in…"; err.hidden=true;
+    try{
+      const d=await api("/api/auth/login",{method:"POST",body:{portal:state.portal,login_id:$("#lid").value,password:$("#lpw").value}});
+      state.token=d.token;
+      state.user={role:d.role,login_id:d.login_id,display_name:d.display_name,must_change_password:d.must_change_password};
+      saveSession(); route();
+    }catch(ex){ err.textContent=ex.message; err.hidden=false; btn.disabled=false; btn.textContent="Sign in"; }
+  };
+  $("#lid").focus();
+}
+
+/* ---------- forced password change ---------- */
+function renderChangePw(){
+  $("#app").innerHTML = `
+  <div class="login"><section class="brand">${logo(84,"c")}<h1>AARVIX NEXUS</h1><p>Set your own password before you continue.</p><div class="orb o1"></div><div class="orb o2"></div></section>
+  <section class="formside"><div class="formcard">
+    <h2>Choose a new password</h2>
+    <p class="hint">Your account was created with a temporary password. Use at least 10 characters.</p>
+    <form id="cf">
+      <label for="cur">Temporary password</label><input id="cur" type="password" required autocomplete="current-password">
+      <label for="np">New password</label><input id="np" type="password" required minlength="10" maxlength="72" autocomplete="new-password">
+      <label for="np2">Repeat new password</label><input id="np2" type="password" required minlength="10" maxlength="72" autocomplete="new-password">
+      <p class="err" id="cerr" hidden></p>
+      <button class="btn primary full" id="cbtn">Save password</button>
+      <button type="button" class="btn full" id="clo">Sign out</button>
+    </form></div></section></div>`;
+  $("#clo").onclick=()=>logout();
+  $("#cf").onsubmit=async e=>{
+    e.preventDefault();
+    const err=$("#cerr"), btn=$("#cbtn"); err.hidden=true;
+    if($("#np").value!==$("#np2").value){err.textContent="The two new passwords do not match.";err.hidden=false;return;}
+    btn.disabled=true;
+    try{
+      const d=await api("/api/auth/change-password",{method:"POST",body:{current_password:$("#cur").value,new_password:$("#np").value}});
+      state.token=d.token; state.user.must_change_password=false; saveSession(); toast("Password updated."); route();
+    }catch(ex){err.textContent=ex.message;err.hidden=false;btn.disabled=false;}
+  };
+}
+
+/* ---------- shell ---------- */
+function route(){
+  if(!state.token||!state.user) return renderLogin();
+  if(state.user.must_change_password) return renderChangePw();
+  renderShell();
+}
+
+function tabsFor(){
+  if(state.user.role==="worker") return [["mine","My tasks"]];
+  const t=[]; if(can("tasksView")) t.push(["tasks","Tasks"]); if(can("usersView")) t.push(["users","People"]); return t;
+}
+
+function renderShell(){
+  const tabs=tabsFor(); if(!tabs.find(t=>t[0]===state.tab)) state.tab=tabs[0][0];
+  $("#app").innerHTML = `
+  <header class="top">${logo(36,"h")}<span class="name">AARVIX NEXUS</span><span class="grow"></span>
+    <span class="chip-user">${esc(state.user.display_name)} · ${esc(ROLE_LABEL[state.user.role]||state.user.role)}</span>
+    <button class="btn small" id="lo">Sign out</button></header>
+  <nav class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===state.tab}">${t[1]}</button>`).join("")}</nav>
+  <main id="view"></main>`;
+  $("#lo").onclick=()=>logout();
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{state.tab=b.dataset.t; renderShell();});
+  clearInterval(state.timer); state.timer=null;
+  ({mine:viewMine, tasks:viewTasks, users:viewUsers})[state.tab]();
+}
+
+/* ---------- modal ---------- */
+function modal(title, body, label, onSubmit){
+  const d=document.createElement("dialog");
+  d.innerHTML=`<form class="modal"><h3>${esc(title)}</h3><div>${body}</div><p class="err" hidden></p>
+    <div class="mact"><button type="button" class="btn" data-x>Cancel</button><button class="btn primary" data-ok>${esc(label)}</button></div></form>`;
+  document.body.appendChild(d);
+  const f=d.querySelector("form"), err=d.querySelector(".err");
+  d.querySelector("[data-x]").onclick=()=>d.close();
+  d.addEventListener("close",()=>d.remove());
+  f.onsubmit=async e=>{
+    e.preventDefault(); const ok=f.querySelector("[data-ok]"); ok.disabled=true; err.hidden=true;
+    try{ await onSubmit(f,d); }catch(ex){ err.textContent=ex.message; err.hidden=false; ok.disabled=false; }
+  };
+  d.showModal(); return d;
+}
+
+/* ---------- comments ---------- */
+function commentsBox(taskId){
+  return `<details class="cm" data-task="${esc(taskId)}"><summary>Comments</summary><div class="cmlist hint">Loading…</div>
+    <form class="cmform"><input maxlength="2000" required placeholder="Write a note…" aria-label="Comment"><button class="btn small primary">Send</button></form></details>`;
+}
+function wireComments(root){
+  root.querySelectorAll("details.cm").forEach(d=>{
+    const list=d.querySelector(".cmlist"), form=d.querySelector(".cmform"), inp=form.querySelector("input");
+    const load=async()=>{
+      try{
+        const rows=await api("/api/tasks/"+d.dataset.task+"/comments");
+        list.innerHTML=rows.length?rows.map(c=>`<div class="cmi"><b>${esc(c.author)}</b> <span class="hint">${fmtDate(c.created_at)}</span><div>${esc(c.body)}</div></div>`).join(""):"No comments yet.";
+      }catch(ex){ list.textContent=ex.message; }
+    };
+    d.addEventListener("toggle",()=>{ if(d.open) load(); });
+    form.onsubmit=async e=>{ e.preventDefault();
+      try{ await api("/api/tasks/"+d.dataset.task+"/comments",{method:"POST",body:{body:inp.value}}); inp.value=""; load(); }catch(ex){ toast(ex.message,true); } };
+  });
+}
+// auto-refresh must not wipe a comment someone is typing
+const idle=()=>!document.querySelector("details.cm[open]");
+
+/* ---------- tasks (admins) ---------- */
+async function viewTasks(){
+  const v=$("#view");
+  v.innerHTML=`<div class="bar"><h2>Tasks</h2><span class="grow"></span>
+    <select id="tf" aria-label="Filter by status"><option value="">All statuses</option>
+      ${["pending","assigned","in_progress","completed","failed","cancelled"].map(s=>`<option value="${s}">${s.replace("_"," ")}</option>`).join("")}</select>
+    <button class="btn" id="rf">Refresh</button>
+    ${can("taskCreate")?'<button class="btn primary" id="nt">New task</button>':""}</div>
+    <div class="tablewrap" id="tl"><div class="empty">Loading tasks…</div></div>`;
+  const load=async()=>{
+    try{
+      const rows=await api("/api/tasks?limit=200"+($("#tf").value?"&status="+$("#tf").value:""));
+      $("#tl").innerHTML = rows.length ? `<table><thead><tr><th>Task</th><th>Type</th><th>Priority</th><th>Status</th><th>Tries</th><th>Deadline</th><th></th></tr></thead><tbody>
+        ${rows.map(t=>`<tr><td><details><summary>${esc(t.title)}</summary><div class="hint">Key: ${esc(t.dedupe_key)}</div><pre>${esc(JSON.stringify(t.payload,null,2))}</pre>${commentsBox(t.id)}</details></td>
+          <td>${esc(TYPES[t.type]||t.type)}</td><td>${t.priority}</td><td>${chip(t.status)}</td><td>${t.attempts}</td><td>${fmtDate(t.deadline)}</td>
+          <td class="act">${t.status==="pending"&&can("taskAssign")?`<button class="btn small primary" data-a="${esc(t.id)}">Assign</button>`:""}
+          ${t.status==="pending"&&can("taskCancel")?`<button class="btn small danger" data-c="${esc(t.id)}">Cancel</button>`:""}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty">No tasks here yet.${can("taskCreate")?" Use New task to add the first one.":""}</div>`;
+      wireComments($("#tl"));
+      document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>assignDialog(b.dataset.a,load));
+      document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>cancelTask(b.dataset.c,load));
+    }catch(ex){ $("#tl").innerHTML=`<div class="empty">${esc(ex.message)}</div>`; }
+  };
+  $("#tf").onchange=load; $("#rf").onclick=load;
+  if($("#nt")) $("#nt").onclick=()=>newTaskDialog(load);
+  load(); state.timer=setInterval(()=>{ if(idle()) load(); },20000);
+}
+
+function assignDialog(id,reload){
+  modal("Assign task",
+   `<label for="wc">Worker ID</label><input id="wc" placeholder="WRK-001" pattern="WRK-[0-9]{3}" autocomplete="off" style="text-transform:uppercase">
+    <p class="hint">Leave empty and the least busy worker with the right skill is picked for you.</p>`,
+   "Assign task", async(f,d)=>{
+    const code=f.querySelector("#wc").value.trim();
+    const r=await api("/api/tasks/"+id+"/assign",{method:"POST",body:code?{worker_code:code.toUpperCase()}:{}});
+    d.close(); toast("Task assigned. The worker has 10 minutes to accept."); reload();
+  });
+}
+async function cancelTask(id,reload){
+  if(!confirm("Cancel this task? This cannot be undone.")) return;
+  try{ await api("/api/tasks/"+id+"/cancel",{method:"POST"}); toast("Task cancelled."); reload(); }catch(ex){ toast(ex.message,true); }
+}
+function newTaskDialog(reload){
+  modal("New task",
+   `<label for="ty">Task type</label><select id="ty">${Object.keys(TYPES).map(k=>`<option value="${k}">${esc(TYPES[k])}</option>`).join("")}</select>
+    <label for="ti">Title</label><input id="ti" maxlength="200" required placeholder="Fix login error on checkout page">
+    <label for="dk">Ticket ID (optional)</label><input id="dk" maxlength="200" placeholder="PROJ-142">
+    <p class="hint">If you give a ticket ID, the same ID cannot be used twice, so a task is never created twice.</p>
+    <label for="pr">Priority (1 to 10)</label><input id="pr" type="number" min="1" max="10" value="5">
+    <label for="dl">Deadline (optional)</label><input id="dl" type="datetime-local">
+    <label for="pl">Details (JSON)</label><textarea id="pl" rows="4" spellcheck="false">{}</textarea>
+    <p class="hint">Extra information for the worker, like {"project":"PROJ","link":"https://…"}.</p>`,
+   "Create task", async(f,d)=>{
+    let payload; try{ payload=JSON.parse(f.querySelector("#pl").value||"{}"); }catch(e){ throw new Error("Details must be valid JSON."); }
+    if(payload===null||typeof payload!=="object"||Array.isArray(payload)) throw new Error("Details must be a JSON object, like {\"project\":\"PROJ\",\"link\":\"https://…\"}.");
+    const dl=f.querySelector("#dl").value;
+    await api("/api/tasks",{method:"POST",body:{type:f.querySelector("#ty").value,title:f.querySelector("#ti").value,dedupe_key:f.querySelector("#dk").value,
+      priority:parseInt(f.querySelector("#pr").value,10)||5,deadline:dl?new Date(dl).toISOString():null,payload}});
+    d.close(); toast("Task created."); reload();
+  });
+}
+
+/* ---------- people (admins) ---------- */
+async function viewUsers(){
+  const v=$("#view");
+  v.innerHTML=`<div class="bar"><h2>People</h2><span class="grow"></span>
+    <select id="rf2" aria-label="Filter by role"><option value="">Everyone</option>${Object.keys(ROLE_LABEL).map(k=>`<option value="${k}">${ROLE_LABEL[k]}</option>`).join("")}</select>
+    <button class="btn" id="rf">Refresh</button>
+    ${can("workerImport")?'<button class="btn" id="imp">Import workers</button>':""}
+    ${can("userCreate")?'<button class="btn primary" id="nu">Add person</button>':""}</div>
+    <div class="tablewrap" id="ul"><div class="empty">Loading people…</div></div>`;
+  const load=async()=>{
+    try{
+      const rows=await api("/api/admin/users?limit=1000"+($("#rf2").value?"&role="+$("#rf2").value:""));
+      $("#ul").innerHTML=`<table><thead><tr><th>Sign-in ID</th><th>Name</th><th>Role</th><th>Skills</th><th>Status</th><th></th></tr></thead><tbody>
+       ${rows.map(u=>{
+         const locked=u.locked_until&&new Date(u.locked_until)>new Date();
+         const st=!u.is_active?chip("disabled","Disabled"):locked?chip("locked","Locked"):chip("active","Active");
+         const self=u.login_id===state.user.login_id;
+         return `<tr><td>${esc(u.login_id)}</td><td>${esc(u.display_name)}${u.must_change_password?'<div class="hint">Has not set own password yet</div>':""}</td>
+          <td>${esc(ROLE_LABEL[u.role]||u.role)}</td>
+          <td class="skl">${u.role==="worker"?(u.skills&&u.skills.length?esc(u.skills.slice(0,2).map(k=>TYPES[k]||k).join(", "))+(u.skills.length>2?" +"+(u.skills.length-2):"")+" · "+u.capacity+" at once":"No skills yet"):""}</td><td>${st}</td>
+          <td class="act">${u.role==="worker"&&can("workerEdit")?`<button class="btn small" data-w="${esc(u.login_id)}">Edit skills</button>`:""}${can("userToggle")&&!self?`
+            ${u.is_active?`<button class="btn small danger" data-d="${esc(u.id)}">Disable</button>`:`<button class="btn small" data-e="${esc(u.id)}">Enable</button>`}
+            <button class="btn small" data-r="${esc(u.id)}">Sign out everywhere</button>`:""}</td></tr>`;}).join("")}
+       </tbody></table>`;
+      const act=(sel,path,msg)=>document.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{
+        const key=Object.keys(b.dataset)[0];
+        try{ await api("/api/admin/users/"+b.dataset[key]+path,{method:"POST"}); toast(msg); load(); }catch(ex){ toast(ex.message,true); }
+      });
+      document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ const u=rows.find(x=>x.login_id===b.dataset.w); editWorkerDialog(u,load); });
+      act("[data-d]","/disable","Account disabled. Open tasks go back to pending.");
+      act("[data-e]","/enable","Account enabled.");
+      act("[data-r]","/revoke-sessions","Signed out on every device.");
+    }catch(ex){ $("#ul").innerHTML=`<div class="empty">${esc(ex.message)}</div>`; }
+  };
+  $("#rf2").onchange=load; $("#rf").onclick=load;
+  if($("#nu")) $("#nu").onclick=()=>newUserDialog(load);
+  if($("#imp")) $("#imp").onclick=()=>importDialog(load);
+  load();
+}
+
+function newUserDialog(reload){
+  const d=modal("Add person",
+   `<label for="ur">Role</label><select id="ur"><option value="worker">Worker</option><option value="task_admin">Task Admin</option><option value="manager_admin">Manager Admin</option><option value="security_admin">Security Admin</option></select>
+    <label for="ui" id="uil">Worker ID</label><input id="ui" required autocomplete="off" placeholder="WRK-001" spellcheck="false">
+    <label for="un">Full name</label><input id="un" required maxlength="100">
+    <label for="up">Temporary password</label><input id="up" type="text" required minlength="10" maxlength="72" autocomplete="off">
+    <p class="hint">At least 10 characters. They must replace it at first sign-in.</p>
+    <div id="wk"><label for="uc">How many tasks at once</label><input id="uc" type="number" min="1" max="20" value="3">
+    <label>Skills</label>${skillBoxes([])}
+    <p class="hint">A worker only receives task types ticked here.</p></div>`,
+   "Create account", async(f,dd)=>{
+    const role=f.querySelector("#ur").value;
+    const body={role,login_id:f.querySelector("#ui").value.trim(),display_name:f.querySelector("#un").value.trim(),password:f.querySelector("#up").value};
+    if(role==="worker"){ body.login_id=body.login_id.toUpperCase(); body.capacity=parseInt(f.querySelector("#uc").value,10)||3;
+      body.skills=[...f.querySelectorAll(".skills input:checked")].map(i=>i.value); }
+    await api("/api/admin/users",{method:"POST",body});
+    dd.close(); toast("Account created for "+body.login_id+"."); reload();
+  });
+  const sync=()=>{ const w=d.querySelector("#ur").value==="worker";
+    d.querySelector("#wk").hidden=!w; d.querySelector("#uil").textContent=w?"Worker ID":"Email";
+    d.querySelector("#ui").placeholder=w?"WRK-001":"name@company.com"; };
+  d.querySelector("#ur").onchange=sync; sync();
+}
+
+function skillBoxes(selected){
+  return `<div class="skills">${Object.keys(TYPES).map(k=>`<label><input type="checkbox" value="${k}"${selected&&selected.includes(k)?" checked":""}> ${esc(TYPES[k])}</label>`).join("")}</div>`;
+}
+function editWorkerDialog(u,reload){
+  modal("Edit "+u.login_id+" · "+u.display_name,
+   `<label for="ec">How many tasks at once</label><input id="ec" type="number" min="1" max="20" value="${u.capacity||3}">
+    <label>Skills</label>${skillBoxes(u.skills)}
+    <p class="hint">A worker only receives task types ticked here. Tasks they already have are not changed.</p>`,
+   "Save", async(f,d)=>{
+    await api("/api/admin/workers/"+encodeURIComponent(u.login_id),{method:"PATCH",body:{
+      capacity:parseInt(f.querySelector("#ec").value,10)||3, skills:[...f.querySelectorAll(".skills input:checked")].map(i=>i.value)}});
+    d.close(); toast("Saved."); reload();
+  });
+}
+function importDialog(reload){
+  modal("Import workers",
+   `<label for="in">Names (one per line)</label><textarea id="in" rows="8" spellcheck="false" placeholder="Priya S&#10;Arun Kumar&#10;Divya R" required></textarea>
+    <p class="hint">Worker IDs (WRK-021, WRK-022…) and temporary passwords are created for you. You can edit each person's skills afterwards.</p>
+    <label for="ic">How many tasks at once</label><input id="ic" type="number" min="1" max="20" value="3">
+    <label>Skills for everyone in this list</label>${skillBoxes([])}`,
+   "Create accounts", async(f,d)=>{
+    const names=f.querySelector("#in").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(!names.length) throw new Error("Add at least one name.");
+    const cap=parseInt(f.querySelector("#ic").value,10)||3, skills=[...f.querySelectorAll(".skills input:checked")].map(i=>i.value);
+    const r=await api("/api/admin/users/import-workers",{method:"POST",body:{workers:names.map(n=>({display_name:n,skills,capacity:cap}))}});
+    d.close(); showCreds(r.created); reload();
+  });
+}
+function showCreds(rows){
+  const csv="Worker ID,Name,Temporary password\r\n"+rows.map(r=>[r.login_id,r.display_name,r.temp_password].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const d=document.createElement("dialog");
+  d.innerHTML=`<div class="modal"><h3>${rows.length} accounts created</h3>
+    <p class="err">Save this list now. The passwords are shown only once.</p>
+    <div class="tablewrap" style="max-height:300px;overflow:auto"><table><thead><tr><th>ID</th><th>Name</th><th>Temporary password</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.login_id)}</td><td>${esc(r.display_name)}</td><td><code>${esc(r.temp_password)}</code></td></tr>`).join("")}</tbody></table></div>
+    <div class="mact"><button class="btn" data-dl>Download CSV</button><button class="btn primary" data-x>I have saved it</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector("[data-dl]").onclick=()=>{ const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="new-workers.csv"; a.click(); };
+  d.querySelector("[data-x]").onclick=()=>d.close();
+  d.addEventListener("close",()=>d.remove()); d.showModal();
+}
+
+/* ---------- worker ---------- */
+async function viewMine(){
+  const v=$("#view");
+  v.innerHTML=`<div class="bar"><h2>My tasks</h2><span class="grow"></span><button class="btn" id="rf">Refresh</button></div><div id="ml"><div class="empty">Loading…</div></div>`;
+  const load=async()=>{
+    try{
+      const rows=await api("/api/worker/tasks");
+      $("#ml").innerHTML=rows.length?`<div class="cards">${rows.map(a=>`
+        <article class="tcard ${a.status==="accepted"?"accepted":""}">
+          <div>${chip(a.status==="accepted"?"accepted":"assigned", a.status==="accepted"?"In progress":"Waiting for you")}</div>
+          <h3>${esc(a.title)}</h3>
+          <div class="meta">${esc(TYPES[a.type]||a.type)} · Priority ${a.priority}</div>
+          <div class="meta">${a.status==="accepted"?"Finish by ":"Accept by "}${fmtTime(a.lease_expires_at)}${a.deadline?" · Due "+fmtDate(a.deadline):""}</div>
+          <details><summary>Details</summary><pre>${esc(JSON.stringify(a.payload,null,2))}</pre></details>
+          ${commentsBox(a.task_id)}
+          <div class="btns">${a.status==="assigned"
+            ?`<button class="btn primary small" data-ac="${esc(a.assignment_id)}">Accept</button><button class="btn danger small" data-dc="${esc(a.assignment_id)}">Can't do this</button>`
+            :`<button class="btn primary small" data-cp="${esc(a.assignment_id)}" data-f="${a.fence_token}">Mark complete</button>`}</div>
+        </article>`).join("")}</div>`
+        :`<div class="tablewrap"><div class="empty">Nothing assigned to you right now. New work appears here automatically.</div></div>`;
+      wireComments($("#ml"));
+      document.querySelectorAll("[data-ac]").forEach(b=>b.onclick=async()=>{ try{ await api("/api/worker/assignments/"+b.dataset.ac+"/accept",{method:"POST"}); toast("Accepted. It is yours now."); load(); }catch(ex){ toast(ex.message,true); load(); }});
+      document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{ try{ await api("/api/worker/assignments/"+b.dataset.cp+"/complete",{method:"POST",body:{fence_token:parseInt(b.dataset.f,10)}}); toast("Marked complete."); load(); }catch(ex){ toast(ex.message,true); load(); }});
+      document.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>modal("Can't do this task",
+        `<label for="rs">Why? (optional)</label><input id="rs" maxlength="200" placeholder="Blocked, on leave, too busy…">
+         <p class="hint">The task goes back to the pool and is given to someone else.</p>`,"Give it back",async(f,d)=>{
+          await api("/api/worker/assignments/"+b.dataset.dc+"/decline",{method:"POST",body:{reason:f.querySelector("#rs").value}});
+          d.close(); toast("Task returned."); load(); }));
+    }catch(ex){ $("#ml").innerHTML=`<div class="tablewrap"><div class="empty">${esc(ex.message)}</div></div>`; }
+  };
+  $("#rf").onclick=load; load(); state.timer=setInterval(()=>{ if(idle()) load(); },15000);
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  try{ const s=JSON.parse(sessionStorage.getItem("nx")||"null"); if(s&&s.token){ state.token=s.token; state.user=s.user; } }catch(e){}
+  if(state.token){
+    try{ const me=await api("/api/me"); state.user={role:me.role,login_id:me.login_id,display_name:me.display_name,must_change_password:me.must_change_password}; saveSession(); }
+    catch(e){ state.token=null; state.user=null; clearSession(); }
+  }
+  route();
+})();
+</script>
+</body>
+</html>
